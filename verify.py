@@ -16,6 +16,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent
+DEFAULT_OUT = ROOT / "tmp" / "audit"
 MATHLIB = "f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 FILES = {
@@ -317,8 +318,10 @@ def main():
         targets.add_argument("--" + name, action="store_const", const=name, dest="target")
     targets.add_argument("--all", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
-    ap.add_argument("--out", type=Path, default=ROOT/"audit")
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = ap.parse_args()
+    if args.jobs < 1:
+        ap.error("--jobs must be positive")
     if args.all:
         for target in FILES:
             option = ["--" + target]

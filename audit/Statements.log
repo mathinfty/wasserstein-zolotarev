@@ -2,7 +2,10 @@ Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e
 Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
 Source: SharpTransport.lean
 Source SHA256: 72b70b432c43e93b2c2710cd227affef072baf1e64c6006b5682c774a15dc1e2
-Statements.lean SHA256: 776495bea97f9a34d271995a277a1d53eb93ca9aad88c8e947d393c4fa99e706
+Replay.lean SHA256: ee338cd186423041521157fa4e5139cdef01a662bd6592cafd10d2888eb8e3be
+Statements.lean SHA256: 2281a54da1af779d9cdebc35c8081ef84b21d17c51911510dcdf3566e272bc02
+Empirical.lean SHA256: eebcb7e228d4799c9f77b0393d2845dd9acb5c5783bae16e2b8802976cd35ae0
+Translation.lean SHA256: 5362b4c7827ab2286ffe017f351671b854cda0609c0eb9fbb2d0e978a0fcfbc7
 
 'Paper.integer_order' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paper.theorem_1_1_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -27,6 +30,16 @@ Statements.lean SHA256: 776495bea97f9a34d271995a277a1d53eb93ca9aad88c8e947d393c4
 'Paper.theorem_1_7_decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paper.theorem_1_7_small' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paper.theorem_1_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.theorem_1_1_empirical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.theorem_1_3_bounds_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.theorem_1_3_minimum_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.theorem_1_3_supremum_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.theorem_1_3_boundary_at' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Statements: 23
+Statements: 28
+Combined replay including the main proof:
+Replayed declarations: 2452
+Theorem declarations: 2001
+Reachable declarations: 50594
+Transitive axioms: [Quot.sound, Classical.choice, propext]
 PASS

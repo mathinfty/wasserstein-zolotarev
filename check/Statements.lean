@@ -11,11 +11,11 @@ section refer to Mathlib only, so that a reader can compare the statements with
 the paper without reading the proofs. Every proof below is a short deduction from
 the main file.
 
-Two parts of the paper are not covered.
-* Theorem 1.1 asserts optimality for empirical laws of equal sample size in a
-  prescribed interval. For `1 < r < 2` and `2 < r < 3` the statements below
-  give optimality among all laws with the required moments.
-* Theorem 1.3 is stated for laws of mean zero, not for a common mean.
+Two companion modules cover the additional restrictions in the paper.
+* Empirical.lean proves sharpness for equal-size empirical laws in every
+  interval of positive length, for both noninteger ranges of Theorem 1.1.
+* Translation.lean transports all cases of Theorem 1.3 from centered laws
+  to laws with an arbitrary prescribed common mean.
 
 As in the paper, `m = k - 1`. In Theorem 1.1, `r = j + α` with `j = 1, 2`.
 -/
