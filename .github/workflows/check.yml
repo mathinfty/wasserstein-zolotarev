@@ -1,0 +1,51 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Checksums
+        run: sha256sum -c SHA256SUMS
+      - name: Line numbers in the README
+        run: |
+          python3 - <<'EOF'
+          import re, sys
+          lines = open("lean/SharpTransport.lean", encoding="utf8").read().split("\n")
+          readme = open("README.md", encoding="utf8").read()
+          links = re.findall(r"\[`(\w+)`\]\(lean/SharpTransport\.lean#L(\d+)\)", readme)
+          bad = [(n, k) for n, k in links
+                 if not re.search(rf"\b(theorem|lemma|def) ([\w.]+\.)?{n}\b", lines[int(k) - 1])]
+          print(len(links), "links checked")
+          sys.exit(f"Wrong lines: {bad}" if bad or not links else 0)
+          EOF
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Download the Mathlib cache
+        run: cd lean && lake exe cache get
+      - name: Compile and audit axioms
+        run: python3 -B verify.py --all --jobs 4 --out tmp/audit
+      - name: Replay and check the statements of the paper
+        run: python3 -B replay.py --jobs 4 --out tmp/audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit
+          path: tmp/audit
