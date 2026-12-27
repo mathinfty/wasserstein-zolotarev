@@ -2,8 +2,9 @@ import Lean
 import Lean.Replay
 
 /-!
-Replay the declarations in one compiled theorem file in a new environment
-with only its dependencies imported. Reject local axioms and check the
+Replay a compiled theorem file, optionally together with the paper statements,
+in a new environment containing only the Lean and Mathlib imports. The code
+under review is read as declarations and never imported into the base. Reject local axioms and check the
 complete transitive closure of references to axioms.
 -/
 
@@ -20,16 +21,31 @@ partial def visit (env : Environment) (n : Name) :
     visit env dep
 
 def main (args : List String) : IO Unit := do
-  let [file] := args | throw <| IO.userError "Expected one .olean path"
+  let some first := args.head? | throw <| IO.userError "Expected at least one .olean path"
+  let modules := ["SharpTransport", "Statements", "Empirical", "Translation"]
+  unless args == [first] || args.map (fun f => (System.FilePath.mk f).fileName) ==
+      modules.map (fun n => some (n ++ ".olean")) do
+    throw <| IO.userError "Expected one module or the four paper modules in order"
   initSearchPath (← findSysroot)
-  let (data, _) ← readModuleData file
-  for imp in data.imports do
-    unless imp.module == `Init || (`Mathlib).isPrefixOf imp.module do
-      throw <| IO.userError s!"Unexpected import {imp.module}"
-  let base ← importModules data.imports {} 0
+  let mut imports : Array Import := #[]
+  let mut constants : Array ConstantInfo := #[]
+  let mut earlier : NameSet := ∅
+  for file in args, name in modules do
+    let (data, _) ← readModuleData file
+    for imp in data.imports do
+      if imp.module == `Init || (`Mathlib).isPrefixOf imp.module then
+        unless imports.any (fun i => i.module == imp.module) do
+          imports := imports.push imp
+      else unless earlier.contains imp.module do
+        throw <| IO.userError s!"Unexpected import {imp.module} in {name}"
+    unless data.constants.any (fun ci => ci matches .thmInfo _) do
+      throw <| IO.userError s!"No theorems in {name}"
+    constants := constants ++ data.constants
+    earlier := earlier.insert (.str .anonymous name)
+  let base ← importModules imports {} 0
   let mut map : Std.HashMap Name ConstantInfo := {}
   let mut numTheorems := 0
-  for ci in data.constants do
+  for ci in constants do
     if ci.isAxiom then throw <| IO.userError s!"Local axiom {ci.name}"
     if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"Unreplayed constant {ci.name}"
     if map.contains ci.name || base.contains ci.name then
@@ -39,7 +55,7 @@ def main (args : List String) : IO Unit := do
   if numTheorems == 0 then throw <| IO.userError "No theorems"
   let checked ← Lean.Environment.replay map base
   let mut state : NameSet × NameSet := (∅, ∅)
-  for ci in data.constants do
+  for ci in constants do
     unless checked.contains ci.name do throw <| IO.userError s!"Not replayed {ci.name}"
     let (_, next) ← (visit checked ci.name).run state
     state := next
